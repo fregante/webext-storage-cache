@@ -94,10 +94,6 @@ document.querySelector('.options .clear-cache').addEventListener('click', async 
 })
 ```
 
-## Demo extension
-
-To manually test the library in a real browser, run `npm run build:demo` and load the `demo` folder as an [unpacked extension](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) in Chrome, or load `demo/manifest.json` as a [temporary add-on](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) in Firefox. Click the extension’s icon to open the demo page.
-
 ## Related
 
 - [webext-detect](https://github.com/fregante/webext-detect) - Detects where the current browser extension code is being run.

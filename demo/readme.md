@@ -1,0 +1,16 @@
+Demo/test extension for `webext-storage-cache`
+
+Run this command to build the module and the demo, and to rebuild them on every change:
+
+```sh
+npm run watch
+```
+
+Then install `web-ext` globally and, in another terminal, run one of:
+
+```sh
+web-ext run # Firefox
+web-ext run --target chromium # Chrome
+```
+
+Click the extension’s icon to open the demo page.

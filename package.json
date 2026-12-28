@@ -8,24 +8,26 @@
 	"author": "Federico Brigante <me@fregante.com> (https://fregante.com)",
 	"type": "module",
 	"exports": {
-		"types": "./distribution/index.d.ts",
-		"default": "./distribution/index.js"
+		"types": "./distribution/module/index.d.ts",
+		"default": "./distribution/module/index.js"
 	},
 	"sideEffects": [
-		"./distribution/index.js"
+		"./distribution/module/index.js",
+		"./source/index.ts"
 	],
 	"engines": {
 		"node": ">=22"
 	},
 	"scripts": {
-		"build": "tsc",
-		"prepack": "tsc --sourceMap false",
-		"test": "tsc && tsd --typings distribution/index.d.ts && vitest run && xo",
-		"watch": "tsc --watch",
-		"build:demo": "tsc && esbuild demo/background.js demo/options.js --bundle --format=esm --outdir=demo/distribution"
+		"build": "vite build",
+		"watch": "vite build --watch",
+		"prepack": "npm run build",
+		"test": "xo && tsc && npm run test:unit && npm run build && tsd --typings distribution/module/index.d.ts",
+		"test:unit": "vitest run",
+		"watch:typescript": "tsc --watch"
 	},
 	"files": [
-		"distribution"
+		"distribution/module"
 	],
 	"keywords": [
 		"await",
@@ -54,13 +56,17 @@
 	"devDependencies": {
 		"@sindresorhus/tsconfig": "^8.1.0",
 		"@types/chrome": "^0.3.6",
-		"esbuild": "^0.28.2",
 		"tsd": "^0.33.0",
 		"typescript": "^6.0.3",
+		"unplugin-dts": "^1.1.2",
+		"vite": "^8.4.6",
 		"vitest": "^5.0.5",
 		"xo": "^5.0.1"
 	},
 	"tsd": {
 		"directory": "source"
+	},
+	"webExt": {
+		"sourceDir": "distribution/demo"
 	}
 }

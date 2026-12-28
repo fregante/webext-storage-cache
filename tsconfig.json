@@ -5,10 +5,10 @@
 			"chrome"
 		],
 		"rootDir": "./source",
-		"outDir": "./distribution",
+		// Source handled by Vite
+		"noEmit": true,
 	},
 	"include": [
-		"source",
-		"*.d.ts"
+		"source"
 	]
 }
