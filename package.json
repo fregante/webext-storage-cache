@@ -21,7 +21,8 @@
 		"build": "tsc",
 		"prepack": "tsc --sourceMap false",
 		"test": "tsc && tsd --typings distribution/index.d.ts && vitest run && xo",
-		"watch": "tsc --watch"
+		"watch": "tsc --watch",
+		"build:demo": "tsc && esbuild demo/background.js demo/options.js --bundle --format=esm --outdir=demo/distribution"
 	},
 	"files": [
 		"distribution"
@@ -53,6 +54,7 @@
 	"devDependencies": {
 		"@sindresorhus/tsconfig": "^8.1.0",
 		"@types/chrome": "^0.3.6",
+		"esbuild": "^0.28.2",
 		"tsd": "^0.33.0",
 		"typescript": "^6.0.3",
 		"vitest": "^5.0.5",

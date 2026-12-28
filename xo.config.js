@@ -10,6 +10,14 @@ const xoConfig = [
 		},
 	},
 	{
+		files: ['demo/**/*.js'],
+		languageOptions: {
+			globals: {
+				document: true,
+			},
+		},
+	},
+	{
 		languageOptions: {
 			globals: {
 				chrome: true,

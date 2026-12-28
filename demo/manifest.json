@@ -1,0 +1,21 @@
+{
+	"name": "webext-storage-cache demo",
+	"version": "1.0.0",
+	"manifest_version": 3,
+	"permissions": [
+		"storage",
+		"alarms"
+	],
+	"action": {},
+	"options_ui": {
+		"page": "options.html",
+		"open_in_tab": true
+	},
+	"background": {
+		"service_worker": "distribution/background.js",
+		"scripts": [
+			"distribution/background.js"
+		],
+		"type": "module"
+	}
+}
