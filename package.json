@@ -8,26 +8,26 @@
 	"author": "Federico Brigante <me@fregante.com> (https://fregante.com)",
 	"type": "module",
 	"exports": {
-		"types": "./distribution/module/index.d.ts",
-		"default": "./distribution/module/index.js"
+		"types": "./distribution/index.d.ts",
+		"default": "./distribution/index.js"
 	},
 	"sideEffects": [
-		"./distribution/module/index.js",
-		"./source/index.ts"
+		"./distribution/index.js"
 	],
 	"engines": {
 		"node": ">=22"
 	},
 	"scripts": {
-		"build": "vite build",
-		"watch": "vite build --watch",
-		"prepack": "npm run build",
-		"test": "xo && tsc && npm run test:unit && npm run build && tsd --typings distribution/module/index.d.ts",
-		"test:unit": "vitest run",
-		"watch:typescript": "tsc --watch"
+		"build": "tsc && vite build",
+		"watch": "tsc --watch",
+		"watch:demo": "vite build --watch",
+		"prepack": "tsc --sourceMap false",
+		"test": "xo && npm run build && tsd --typings distribution/index.d.ts && npm run test:unit",
+		"test:unit": "vitest run"
 	},
 	"files": [
-		"distribution/module"
+		"distribution",
+		"!distribution/demo"
 	],
 	"keywords": [
 		"await",
@@ -58,7 +58,6 @@
 		"@types/chrome": "^0.3.6",
 		"tsd": "^0.33.0",
 		"typescript": "^6.0.3",
-		"unplugin-dts": "^1.1.2",
 		"vite": "^8.4.6",
 		"vitest": "^5.0.5",
 		"xo": "^5.0.1"

@@ -1,9 +1,13 @@
 Demo/test extension for `webext-storage-cache`
 
-Run this command to build the module and the demo, and to rebuild them on every change:
+Run these commands simultaneously to build the module and the demo, and to rebuild them on every change:
 
 ```sh
 npm run watch
+```
+
+```sh
+npm run watch:demo
 ```
 
 Then install `web-ext` globally and, in another terminal, run one of:
