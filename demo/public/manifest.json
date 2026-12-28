@@ -6,6 +6,16 @@
 		"storage",
 		"alarms"
 	],
+	"browser_specific_settings": {
+		"gecko": {
+			"id": "demo@webext-storage-cache",
+			"data_collection_permissions": {
+				"required": [
+					"none"
+				]
+			}
+		}
+	},
 	"action": {},
 	"options_ui": {
 		"page": "options.html",
