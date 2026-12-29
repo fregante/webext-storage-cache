@@ -14,7 +14,7 @@ export default defineConfig({
 		sourcemap: 'inline',
 		rolldownOptions: {
 			input: {
-				background: 'background.js',
+				background: 'background.ts',
 				options: 'options.html',
 			},
 			output: {
