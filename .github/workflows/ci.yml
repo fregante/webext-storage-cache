@@ -14,6 +14,8 @@ jobs:
           node-version-file: package.json
       - name: install
         run: npm install
+      - name: build
+        run: npx tsc
       - name: XO
         run: npx xo
 
