@@ -2,6 +2,6 @@
 // eslint-disable-next-line import-x/no-unassigned-import
 import 'webext-storage-cache';
 
-chrome.action.onClicked.addListener(async () => {
-	await chrome.runtime.openOptionsPage();
+chrome.action.onClicked.addListener(() => {
+	void chrome.runtime.openOptionsPage();
 });
