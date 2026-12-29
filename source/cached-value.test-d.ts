@@ -1,4 +1,4 @@
-import {expectType, expectNotAssignable, expectAssignable} from 'tsd';
+import {test, expectTypeOf} from 'vitest';
 import CachedValue from './cached-value.js';
 
 type Primitive = boolean | number | string;
@@ -6,38 +6,43 @@ type Value = Primitive | Primitive[] | Record<string, any>;
 
 const item = new CachedValue<string>('key');
 
-expectType<Promise<boolean>>(item.isCached());
-expectType<Promise<void>>(item.delete());
+test('method types', () => {
+	expectTypeOf(item.isCached()).toEqualTypeOf<Promise<boolean>>();
+	expectTypeOf(item.delete()).toEqualTypeOf<Promise<void>>();
 
-expectAssignable<Promise<Value | undefined>>(item.get());
-expectNotAssignable<Promise<number | undefined>>(item.get());
-expectType<Promise<string | undefined>>(item.get());
-expectType<Promise<'some string'>>(item.set('some string'));
+	expectTypeOf(item.get()).toExtend<Promise<Value | undefined>>();
+	expectTypeOf(item.get()).not.toExtend<Promise<number | undefined>>();
+	expectTypeOf(item.get()).toEqualTypeOf<Promise<string | undefined>>();
+	expectTypeOf(item.set('some string')).toEqualTypeOf<Promise<'some string'>>();
+});
 
-// @ts-expect-error Type is string
-await item.set(1);
+test('set() rejects other types', async () => {
+	// @ts-expect-error Type is string
+	await item.set(1);
 
-// @ts-expect-error Type is string
-await item.set(true);
+	// @ts-expect-error Type is string
+	await item.set(true);
 
-// @ts-expect-error Type is string
-await item.set([true, 'string']);
+	// @ts-expect-error Type is string
+	await item.set([true, 'string']);
 
-// @ts-expect-error Type is string
-await item.set({wow: [true, 'string']});
+	// @ts-expect-error Type is string
+	await item.set({wow: [true, 'string']});
 
-// @ts-expect-error Type is string
-await item.set(1, {days: 1});
+	// @ts-expect-error Type is string
+	await item.set(1, {days: 1});
+});
 
-// Stores `undefined`
-const undefinedItem = new CachedValue<string | undefined>('key');
+test('stores and preserves `undefined`', () => {
+	const undefinedItem = new CachedValue<string | undefined>('key');
 
-expectType<Promise<string | undefined>>(undefinedItem.get());
-expectType<Promise<undefined>>(undefinedItem.set(undefined));
+	expectTypeOf(undefinedItem.get()).toEqualTypeOf<Promise<string | undefined>>();
+	expectTypeOf(undefinedItem.set(undefined)).toEqualTypeOf<Promise<undefined>>();
 
-// .set preserves the input value
-const maybeString = new CachedValue<string | undefined>('key');
+	// .set preserves the input value
+	const maybeString = new CachedValue<string | undefined>('key');
 
-expectType<Promise<'hello'>>(maybeString.set('hello'));
-expectType<Promise<undefined>>(maybeString.set(undefined));
-expectType<Promise<'x' | undefined>>(maybeString.set(Math.random() > 0.5 ? 'x' : undefined));
+	expectTypeOf(maybeString.set('hello')).toEqualTypeOf<Promise<'hello'>>();
+	expectTypeOf(maybeString.set(undefined)).toEqualTypeOf<Promise<undefined>>();
+	expectTypeOf(maybeString.set(Math.random() > 0.5 ? 'x' : undefined)).toEqualTypeOf<Promise<'x' | undefined>>();
+});
