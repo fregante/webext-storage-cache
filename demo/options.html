@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>webext-storage-cache demo</title>
+
+<h2>CachedValue</h2>
+<label>
+	Value
+	<input id="value">
+</label>
+<button id="set" type="button">set()</button>
+<button id="get" type="button">get()</button>
+<button id="delete" type="button">delete()</button>
+
+<h2>CachedFunction</h2>
+<p>Fresh for 10 seconds, then stale-while-revalidate for 10 more</p>
+<label>
+	Argument
+	<input id="argument">
+</label>
+<button id="call" type="button">get()</button>
+
+<h2>globalCache</h2>
+<button id="clear" type="button">clear()</button>
+
+<h2>Result</h2>
+<pre id="result"></pre>
+
+<h2>chrome.storage.local</h2>
+<p>The <code>unrelated</code> key should survive <code>clear()</code></p>
+<pre id="storage"></pre>
+
+<script type="module" src="options.js"></script>
