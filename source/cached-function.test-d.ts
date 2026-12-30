@@ -68,8 +68,8 @@ test('method types', () => {
 	// .setCached() takes the new value and then the arguments
 	expectTypeOf(stringItem.setCached('override', 1)).toEqualTypeOf<Promise<string>>();
 
-	// @ts-expect-error value must match ScopedValue
-	void stringItem.setCached(123, 1);
+	// The value must match ScopedValue
+	expectTypeOf(stringItem.setCached).parameters.toEqualTypeOf<[value: string, n: number]>();
 });
 
 test('caches `undefined`', () => {

@@ -16,19 +16,6 @@ test('method types', () => {
 	expectTypeOf(item.set('sindresorhus', 'some string')).toEqualTypeOf<Promise<string>>();
 });
 
-test('set() rejects other types', async () => {
-	// @ts-expect-error Type is string
-	await item.set('sindresorhus', 1);
-
-	// @ts-expect-error Type is string
-	await item.set('sindresorhus', true);
-
-	// @ts-expect-error Type is string
-	await item.set('sindresorhus', [true, 'string']);
-
-	// @ts-expect-error Type is string
-	await item.set('sindresorhus', {wow: [true, 'string']});
-
-	// @ts-expect-error Type is string
-	await item.set('sindresorhus', 1, {days: 1});
+test('set() rejects other types', () => {
+	expectTypeOf(item.set).parameters.toEqualTypeOf<[key: string, value: string]>();
 });
