@@ -1,4 +1,4 @@
-import {expectType, expectNotAssignable, expectAssignable} from 'tsd';
+import {test, expectTypeOf} from 'vitest';
 import CachedMap from './cached-map.js';
 
 type Primitive = boolean | number | string;
@@ -6,25 +6,16 @@ type Value = Primitive | Primitive[] | Record<string, any>;
 
 const item = new CachedMap<string>('key');
 
-expectType<Promise<boolean>>(item.has('sindresorhus'));
-expectType<Promise<void>>(item.delete('sindresorhus'));
+test('method types', () => {
+	expectTypeOf(item.has('sindresorhus')).toEqualTypeOf<Promise<boolean>>();
+	expectTypeOf(item.delete('sindresorhus')).toEqualTypeOf<Promise<void>>();
 
-expectAssignable<Promise<Value | undefined>>(item.get('sindresorhus'));
-expectNotAssignable<Promise<number | undefined>>(item.get('sindresorhus'));
-expectType<Promise<string | undefined>>(item.get('sindresorhus'));
-expectType<Promise<string>>(item.set('sindresorhus', 'some string'));
+	expectTypeOf(item.get('sindresorhus')).toExtend<Promise<Value | undefined>>();
+	expectTypeOf(item.get('sindresorhus')).not.toExtend<Promise<number | undefined>>();
+	expectTypeOf(item.get('sindresorhus')).toEqualTypeOf<Promise<string | undefined>>();
+	expectTypeOf(item.set('sindresorhus', 'some string')).toEqualTypeOf<Promise<string>>();
+});
 
-// @ts-expect-error Type is string
-await item.set('sindresorhus', 1);
-
-// @ts-expect-error Type is string
-await item.set('sindresorhus', true);
-
-// @ts-expect-error Type is string
-await item.set('sindresorhus', [true, 'string']);
-
-// @ts-expect-error Type is string
-await item.set('sindresorhus', {wow: [true, 'string']});
-
-// @ts-expect-error Type is string
-await item.set('sindresorhus', 1, {days: 1});
+test('set() rejects other types', () => {
+	expectTypeOf(item.set).parameters.toEqualTypeOf<[key: string, value: string]>();
+});

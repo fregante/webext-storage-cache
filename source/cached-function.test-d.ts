@@ -1,75 +1,84 @@
 /* eslint-disable no-new -- testing */
-import {expectType, expectNotAssignable, expectNotType} from 'tsd';
+import {test, expectTypeOf} from 'vitest';
 import CachedFunction from './cached-function.js';
 
-const itemWithUpdater = new CachedFunction('key', {
-	updater: async (one: number): Promise<string> => String(one).toUpperCase(),
+test('get() has the updater’s signature', () => {
+	const itemWithUpdater = new CachedFunction('key', {
+		updater: async (one: number): Promise<string> => String(one).toUpperCase(),
+	});
+
+	expectTypeOf(itemWithUpdater.get).toEqualTypeOf<(n: number) => Promise<string>>();
+	expectTypeOf(itemWithUpdater.get).not.toExtend<(n: string) => Promise<string>>();
 });
 
-expectType<((n: number) => Promise<string>)>(itemWithUpdater.get);
-expectNotAssignable<((n: string) => Promise<string>)>(itemWithUpdater.get);
+test('supports overloaded updaters', () => {
+	async function identity(x: string): Promise<string>;
+	async function identity(x: number): Promise<number>;
+	async function identity(x: number | string): Promise<number | string> {
+		return x;
+	}
 
-async function identity(x: string): Promise<string>;
-async function identity(x: number): Promise<number>;
-async function identity(x: number | string): Promise<number | string> {
-	return x;
-}
+	expectTypeOf(new CachedFunction('identity', {updater: identity}).get(1)).toEqualTypeOf<Promise<number>>();
+	expectTypeOf(new CachedFunction('identity', {updater: identity}).get('1')).toEqualTypeOf<Promise<string>>();
 
-expectType<Promise<number>>(new CachedFunction('identity', {updater: identity}).get(1));
-expectType<Promise<string>>(new CachedFunction('identity', {updater: identity}).get('1'));
+	new CachedFunction('identity', {updater: async (n: undefined[]) => n[1]});
 
-new CachedFunction('identity', {updater: async (n: undefined[]) => n[1]});
-
-expectNotAssignable<Promise<string>>(new CachedFunction('identity', {updater: identity}).get(1));
-expectNotType<Promise<number>>(new CachedFunction('identity', {updater: identity}).get('1'));
-
-new CachedFunction('number', {
-	updater: async (n: string) => Number(n),
-	maxAge: {days: 20},
+	expectTypeOf(new CachedFunction('identity', {updater: identity}).get(1)).not.toExtend<Promise<string>>();
+	expectTypeOf(new CachedFunction('identity', {updater: identity}).get('1')).not.toEqualTypeOf<Promise<number>>();
 });
 
-new CachedFunction('number', {
-	updater: async (n: string) => Number(n),
-	maxAge: {days: 20},
-	staleWhileRevalidate: {days: 5},
+test('accepts options', () => {
+	new CachedFunction('number', {
+		updater: async (n: string) => Number(n),
+		maxAge: {days: 20},
+	});
+
+	new CachedFunction('number', {
+		updater: async (n: string) => Number(n),
+		maxAge: {days: 20},
+		staleWhileRevalidate: {days: 5},
+	});
+
+	new CachedFunction('number', {
+		updater: async (date: Date) => String(date.getHours()),
+		cacheKey: ([date]) => date.toLocaleString(),
+	});
+
+	new CachedFunction('number', {
+		updater: async (date: Date) => String(date.getHours()),
+		shouldRevalidate: date => typeof date === 'string',
+	});
 });
 
-new CachedFunction('number', {
-	updater: async (date: Date) => String(date.getHours()),
-	cacheKey: ([date]) => date.toLocaleString(),
+test('method types', () => {
+	// .getCached() resolves to the value or undefined, never the args
+	const stringItem = new CachedFunction('str', {updater: async (n: number) => String(n)});
+	expectTypeOf(stringItem.getCached(1)).toEqualTypeOf<Promise<string | undefined>>();
+	expectTypeOf(stringItem.getCached(1)).not.toExtend<Promise<string>>();
+
+	// .getFresh() always resolves to the scoped value, bypassing the cache
+	expectTypeOf(stringItem.getFresh(1)).toEqualTypeOf<Promise<string>>();
+
+	// .delete() resolves to void regardless of updater return type
+	expectTypeOf(stringItem.delete(1)).toEqualTypeOf<Promise<void>>();
+
+	// .isCached() always resolves to a boolean
+	expectTypeOf(stringItem.isCached(1)).toEqualTypeOf<Promise<boolean>>();
+
+	// .setCached() takes the new value and then the arguments
+	expectTypeOf(stringItem.setCached('override', 1)).toEqualTypeOf<Promise<string>>();
+
+	// The value must match ScopedValue
+	expectTypeOf(stringItem.setCached).parameters.toEqualTypeOf<[value: string, n: number]>();
 });
 
-new CachedFunction('number', {
-	updater: async (date: Date) => String(date.getHours()),
-	shouldRevalidate: date => typeof date === 'string',
+test('caches `undefined`', () => {
+	const undefinedItem = new CachedFunction('undefined', {
+		updater: async () => undefined,
+	});
+
+	expectTypeOf(undefinedItem.get()).toEqualTypeOf<Promise<undefined>>();
+	expectTypeOf(undefinedItem.getFresh()).toEqualTypeOf<Promise<undefined>>();
+	expectTypeOf(undefinedItem.getCached()).toEqualTypeOf<Promise<undefined>>();
+	expectTypeOf(undefinedItem.isCached()).toEqualTypeOf<Promise<boolean>>();
 });
-
-// .getCached() resolves to the value or undefined, never the args
-const stringItem = new CachedFunction('str', {updater: async (n: number) => String(n)});
-expectType<Promise<string | undefined>>(stringItem.getCached(1));
-expectNotAssignable<Promise<string>>(stringItem.getCached(1));
-
-// .getFresh() always resolves to the scoped value, bypassing the cache
-expectType<Promise<string>>(stringItem.getFresh(1));
-
-// .delete() resolves to void regardless of updater return type
-expectType<Promise<void>>(stringItem.delete(1));
-
-// .isCached() always resolves to a boolean
-expectType<Promise<boolean>>(stringItem.isCached(1));
-
-// .setCached() takes the new value and then the arguments
-expectType<Promise<string>>(stringItem.setCached('override', 1));
-
-// @ts-expect-error value must match ScopedValue
-void stringItem.setCached(123, 1);
-
-// Caches `undefined`
-const undefinedItem = new CachedFunction('undefined', {
-	updater: async () => undefined,
-});
-
-expectType<Promise<undefined>>(undefinedItem.get());
-expectType<Promise<undefined>>(undefinedItem.getFresh());
-expectType<Promise<undefined>>(undefinedItem.getCached());
-expectType<Promise<boolean>>(undefinedItem.isCached());

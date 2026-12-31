@@ -31,5 +31,11 @@ export default defineConfig({
 		include: [
 			'source/**/*.test.ts',
 		],
+		typecheck: {
+			enabled: true,
+			include: [
+				'source/**/*.test-d.ts',
+			],
+		},
 	},
 });
